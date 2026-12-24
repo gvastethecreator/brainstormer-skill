@@ -7,7 +7,7 @@ The operating skill is written in English. Session files go in `.scratch/brainst
 ## Quick start
 
 ```text
-npx skills add gvastethecreator/brainstormer
+npx skills add gvastethecreator/brainstormer-skill
 ```
 
 Or copy the whole `SKILLS/brainstormer` folder into the skill directory your agent already loads. Do not copy only `SKILL.md`: its references, templates, `scripts/session.py` and `LICENSE` are part of the package. A project location such as `.agents/skills/brainstormer/` works when your host discovers that directory; the package format does not imply universal automatic discovery.
