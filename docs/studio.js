@@ -1,3 +1,4 @@
+const local = (en, es) => document.documentElement.lang === "es" ? es : en;
 "use strict";
 
 const $ = selector => document.querySelector(selector);
@@ -67,16 +68,24 @@ function makePlate() {
 }
 
 const original = makePlate();
+const spanish = {
+  "Mirror press": "Efecto espejo", "Strip shift": "Tiras corridas",
+  Wedges: "Sectores", "Fold position": "Posición del pliegue",
+  Strips: "Tiras", Displacement: "Desplazamiento",
+  Open: "Abierta", Kept: "Guardada", Discarded: "Descartada"
+};
+// Keep the original names and votes in the prompt for the agent.
+const display = value => local(value, spanish[value]);
 const ideas = {
   fold: {
     title: "Mirror press", color: yellow, card: "#mirror",
-    use: "Make a record label from a gig poster. Mirror a slice around the center, then move the fold to find a new pattern.",
+    use: local("Make a record label from a gig poster. Mirror a slice around the center, then move the fold to find a new pattern.", "Convertí el afiche de un recital en la etiqueta de un disco. Reflejá un sector alrededor del centro y mové el pliegue hasta encontrar otro patrón."),
     amount: ["Wedges", 4, 18, 2], offset: ["Fold position", 0, 100],
     n: 8, shift: 35, vote: "Open"
   },
   tear: {
     title: "Strip shift", color: pink, card: "#strips",
-    use: "Give a still poster the feel of a paper jam. Shift narrow bands sideways until the eye almost disappears.",
+    use: local("Give a still poster the feel of a paper jam. Shift narrow bands sideways until the eye almost disappears.", "Dale al afiche el aspecto de un papel atascado en la impresora. Desplazá las tiras hacia los costados hasta que el ojo casi desaparezca."),
     amount: ["Strips", 3, 24, 1], offset: ["Displacement", 0, 100],
     n: 9, shift: 40, vote: "Open"
   }
@@ -124,8 +133,8 @@ function renderProof(before = false) {
   $("#value").value = data.n;
   $("#shift").value = data.shift + "%";
   compare.setAttribute("aria-pressed", String(before));
-  compare.textContent = before ? "Show effect" : "Show original";
-  $("#proof").setAttribute("aria-label", before ? "Original eye poster" : data.title + " applied to the eye poster");
+  compare.textContent = before ? local("Show effect", "Ver efecto") : local("Show original", "Ver original");
+  $("#proof").setAttribute("aria-label", before ? local("Original eye poster", "Afiche original del ojo") : display(data.title) + local(" applied to the eye poster", " en el afiche del ojo"));
   draw($("#proof"), current, before);
   if (!before) draw($(data.card), current);
 }
@@ -133,28 +142,28 @@ function renderProof(before = false) {
 function decision() {
   const { vote, title } = ideas[current];
   all("[data-vote]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.vote === vote)));
-  $("#vote-status").textContent = title + " · " + vote;
+  $("#vote-status").textContent = display(title) + " · " + display(vote);
   for (const [key, item] of Object.entries(ideas)) {
     const label = $("#" + key + "-state");
-    label.textContent = item.vote;
+    label.textContent = display(item.vote);
     label.hidden = item.vote === "Open";
-    $(".entry[data-open=" + key + "] span").textContent = item.vote + " ↗";
+    $(".entry[data-open=" + key + "] span").textContent = display(item.vote) + " ↗";
   }
   const open = Object.values(ideas).every(item => item.vote === "Open");
-  $("#summary").textContent = open ? "Both ideas are open. Keep one, both, or neither." :
-    "Mirror press — " + ideas.fold.vote + "  /  Strip shift — " + ideas.tear.vote;
+  $("#summary").textContent = open ? local("Both ideas are open. Keep one, both, or neither.", "Las dos ideas siguen abiertas. Quedate con una, con las dos o con ninguna.") :
+    display(ideas.fold.title) + " — " + display(ideas.fold.vote) + " / " + display(ideas.tear.title) + " — " + display(ideas.tear.vote);
 }
 
 function choose(id) {
   current = id;
   const data = ideas[id];
   press.style.setProperty("--paper", data.color);
-  $("#idea").textContent = data.title;
+  $("#idea").textContent = display(data.title);
   $("#use").textContent = data.use;
   all("[data-switch]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.switch === id)));
   for (const [control, description, start] of [[amount, data.amount, data.n], [offset, data.offset, data.shift]]) {
     const [name, min, max, step = 1] = description;
-    $("#" + control.id + "-label").textContent = name;
+    $("#" + control.id + "-label").textContent = display(name);
     Object.assign(control, { min, max, step, value: start });
   }
   decision();
@@ -189,10 +198,10 @@ all("[data-copy]").forEach(button => button.addEventListener("click", async () =
   const status = notes.open ? $("#note-copied") : $("#copied");
   try {
     await navigator.clipboard.writeText(source.textContent);
-    status.textContent = "Copied.";
+    status.textContent = local("Copied.", "Copiado.");
   } catch {
     window.getSelection().selectAllChildren(source);
-    status.textContent = "Text selected. Use your device’s Copy command.";
+    status.textContent = local("Text selected. Use your device\u2019s Copy command.", "Texto seleccionado. Usá la opción Copiar de tu dispositivo.");
   }
   clearTimeout(status.timer);
   status.timer = setTimeout(() => { status.textContent = ""; }, 3500);

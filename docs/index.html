@@ -4,22 +4,64 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111111">
-  <meta name="description" content="Brainstormer is an agent skill for feature discovery. Try two working ideas for a poster editor and decide which ones to keep.">
   <title>Brainstormer · Try a feature before you build it</title>
-  <meta property="og:image" content="https://gvastethecreator.github.io/brainstormer-skill/og.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:alt" content="Brainstormer. Two versions of an eye poster, one folded into a pattern and stamped Kept, the other cut into strips and stamped Discarded.">
-  <meta name="twitter:image" content="https://gvastethecreator.github.io/brainstormer-skill/og.jpg">
-  <meta name="twitter:image:width" content="1200">
-  <meta name="twitter:image:height" content="630">
-  <meta name="twitter:image:type" content="image/jpeg">
-  <meta name="twitter:image:alt" content="Brainstormer. Two versions of an eye poster, one folded into a pattern and stamped Kept, the other cut into strips and stamped Discarded.">
+<script>
+(() => {
+  const root = "/brainstormer-skill/";
+  const key = "language:" + "/brainstormer-skill/";
+  let saved;
+  try { saved = localStorage.getItem(key); } catch {}
+  const preferred = saved || (navigator.languages || [navigator.language])
+    .map(tag => tag.split("-")[0].toLowerCase())
+    .find(lang => lang === "en" || lang === "es");
+  const robot = navigator.webdriver || /bot|crawler|spider|slurp|bingpreview|facebookexternalhit|lighthouse|google|yandex/i.test(navigator.userAgent);
+  if (!robot && new URLSearchParams(location.search).get("lang") !== "en" && location.pathname === root && preferred === "es") {
+    location.replace("/brainstormer-skill/es/" + location.search + location.hash);
+  }
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[data-language]");
+    if (!link) return;
+    const target = new URL(link.href);
+    target.search = location.search;
+    target.hash = location.hash;
+    target.searchParams.delete("lang");
+    try { localStorage.setItem(key, link.dataset.language); }
+    catch { target.searchParams.set("lang", link.dataset.language); }
+    link.href = target.href;
+  });
+})();
+</script>
+<meta name="description" content="Brainstormer is an agent skill for feature discovery. Try two working ideas for a poster editor and decide which ones to keep.">
+<link rel="canonical" href="https://gvastethecreator.github.io/brainstormer-skill/">
+<link rel="alternate" hreflang="en" href="https://gvastethecreator.github.io/brainstormer-skill/">
+<link rel="alternate" hreflang="es" href="https://gvastethecreator.github.io/brainstormer-skill/es/">
+<link rel="alternate" hreflang="x-default" href="https://gvastethecreator.github.io/brainstormer-skill/">
+<meta property="og:title" content="Brainstormer · Try a feature before you build it">
+<meta property="og:description" content="Brainstormer is an agent skill for feature discovery. Try two working ideas for a poster editor and decide which ones to keep.">
+<meta property="og:image" content="https://gvastethecreator.github.io/brainstormer-skill/og.jpg">
+<meta property="og:image:alt" content="Brainstormer. Two versions of an eye poster, one folded into a pattern and stamped Kept, the other cut into strips and stamped Discarded.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:url" content="https://gvastethecreator.github.io/brainstormer-skill/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Brainstormer · Try a feature before you build it">
+<meta name="twitter:description" content="Brainstormer is an agent skill for feature discovery. Try two working ideas for a poster editor and decide which ones to keep.">
+<meta name="twitter:image" content="https://gvastethecreator.github.io/brainstormer-skill/og.jpg">
+<meta name="twitter:image:alt" content="Brainstormer. Two versions of an eye poster, one folded into a pattern and stamped Kept, the other cut into strips and stamped Discarded.">
   <link rel="icon" href="spark.svg">
   <link rel="preload" href="fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="desk.css">
   <script defer src="studio.js"></script>
+<style>
+.languages { display:flex; align-items:center; flex:none; font:12px/1 Arial,sans-serif; letter-spacing:normal; }
+.languages a { display:grid; place-items:center; min-width:32px; min-height:44px; font:inherit; color:inherit; opacity:.7; text-decoration:none; }
+.languages a:is([aria-current],:hover,:focus-visible) { opacity:1; text-decoration:underline; text-underline-offset:4px; }
+.mast{gap:8px;flex-wrap:wrap} html:lang(es) h1{font-size:min(7.6vw,119px)} @media(max-width:650px){html:lang(es) h1{font-size:16vw}} html:lang(es) h1 br.narrow{display:block} html:lang(es) h1{font-size:min(6.2vw,104px)} @media(max-width:700px){html:lang(es) h1{font-size:12vw}} @media(max-width:500px){.mast .wordmark{font-size:17px;gap:4px}.mast .wordmark img{width:30px;height:30px}.mast .install-link{font-size:12px;padding:6px}.mast{gap:4px}.mast .languages a{min-width:25px}}
+</style>
 </head>
 <body>
   <a class="skip" href="#round">Skip to the prototypes</a>
@@ -29,7 +71,11 @@
       <a href="#session">How it works</a>
       <a class="install-link" href="#install">Get the skill <span aria-hidden="true">↓</span></a>
     </nav>
-  </header>
+  <div class="languages" role="navigation" aria-label="Language">
+  <a href="/brainstormer-skill/" data-language="en" lang="en" hreflang="en" aria-current="page">EN</a> /
+  <a href="/brainstormer-skill/es/" data-language="es" lang="es" hreflang="es">ES</a>
+</div>
+</header>
   <main id="top">
     <section class="worktop limit" aria-labelledby="headline">
       <div class="pitch">
