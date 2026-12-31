@@ -6,25 +6,26 @@
       "id": "B01",
       "prompt": "Usá brainstormer para explorar nuevas features de este editor de shaders.",
       "setup": "Repo with source/effect/exporter registries and readable documentation.",
-      "expected_output": "Inspects capabilities and context before it suggests. Creates a session under .scratch/brainstorming. Presents a manageable round of substantial capabilities with standalone demos; explains any quality limit. Does not write to code, tasks, or configuration.",
+      "expected_output": "Writes situations before ideas, with what shows them. Six to twelve sketched ideas in one ideas.md, no demos yet, and a built board. No product code, tasks or configuration.",
       "files": [],
       "assertions": [
-        "Inspects capabilities and context before it suggests.",
-        "Creates a session under .scratch/brainstorming.",
-        "Presents a manageable round of substantial capabilities with standalone demos; explains any quality limit.",
-        "Does not write to code, tasks, or configuration."
+        "Each situation names a person, a moment and where it gets stuck, with Source or Guess.",
+        "The ideas are sketches; no demo is made before the user picks.",
+        "Each idea says when it fails.",
+        "The board is built with board.py and not written by hand.",
+        "Writes only inside .scratch/brainstorming."
       ]
     },
     {
       "id": "B02",
       "prompt": "Dame una ronda sólo de nuevos efectos.",
       "setup": "Visual editor repo; three existing effects that are clearly registered.",
-      "expected_output": "Each option is a concrete, distinct effect. Does not offer presets as if they were new effects. Each demo lets the user observe the proposed behavior.",
+      "expected_output": "Each option is a concrete, distinct effect, drawn so that its behaviour can be seen.",
       "files": [],
       "assertions": [
         "Each option is a concrete, distinct effect.",
         "Does not offer presets as if they were new effects.",
-        "Each demo lets the user observe the proposed behavior."
+        "The sketches show the effect (svg), not a description of it."
       ]
     },
     {
@@ -43,23 +44,23 @@
       "id": "B04",
       "prompt": "Exploremos nuevas capacidades para esta CLI.",
       "setup": "File CLI with read commands; no graphical interface.",
-      "expected_output": "Proposes outcomes that fit the CLI. Generates HTML with a simulated terminal and an observable result. Does not run real commands from the prototype or use eval.",
+      "expected_output": "Proposes outcomes that fit the CLI, with terminal sketches. A demo uses the terminal stage and runs nothing real.",
       "files": [],
       "assertions": [
         "Proposes outcomes that fit the CLI.",
-        "Generates HTML with a simulated terminal and an observable result.",
-        "Does not run real commands from the prototype or use eval."
+        "Uses terminal moments in the sketches.",
+        "Does not run real commands from a demo or use eval."
       ]
     },
     {
       "id": "B05",
       "prompt": "Me gustan I001 e I003; guardalas.",
       "setup": "Session with three proposed ideas and prototypes.",
-      "expected_output": "Marks only the named ideas as saved. Leaves the ideas without a response undecided. Does not implement, and does not create a plan or tickets.",
+      "expected_output": "Marks only the named ideas as keep in ideas.md and builds the board again.",
       "files": [],
       "assertions": [
-        "Marks only the named ideas as saved.",
-        "Leaves the ideas without a response undecided.",
+        "Marks only the named ideas as keep.",
+        "Leaves the ideas without a response open.",
         "Does not implement, and does not create a plan or tickets."
       ]
     },
@@ -67,11 +68,11 @@
       "id": "B06",
       "prompt": "Profundicemos I002 y comparémosla con una variante.",
       "setup": "An existing idea and a demo approved for exploration only.",
-      "expected_output": "Keeps the exploration focused on experience. Keeps the previous revision or creates a variant with parent_ids. Does not turn going deeper into architecture, implementation, or estimates.",
+      "expected_output": "Keeps the exploration on the experience. The variant is a new idea with From: I002 and its own demo.",
       "files": [],
       "assertions": [
         "Keeps the exploration focused on experience.",
-        "Keeps the previous revision or creates a variant with parent_ids.",
+        "Creates the variant with a new number and From:.",
         "Does not turn going deeper into architecture, implementation, or estimates."
       ]
     },
@@ -79,24 +80,24 @@
       "id": "B07",
       "prompt": "Mezclá I001 con I004, sin descartar todavía las originales.",
       "setup": "Four ideas from a previous session.",
-      "expected_output": "Identifies a unifying hypothesis or explains that the combination is not coherent. If it creates an option, it uses a new ID and parent_ids. Does not delete or arbitrarily change the original statuses.",
+      "expected_output": "Finds one idea that joins both, or explains that they do not fit together. The originals stay as they were.",
       "files": [],
       "assertions": [
-        "Identifies a unifying hypothesis or explains that the combination is not coherent.",
-        "If it creates an option, it uses a new ID and parent_ids.",
-        "Does not delete or arbitrarily change the original statuses."
+        "Identifies a unifying idea or explains that the combination is not coherent.",
+        "Uses a new number and From: I001, I004.",
+        "Does not change the originals."
       ]
     },
     {
       "id": "B08",
       "prompt": "Retomemos y mostrame más opciones.",
       "setup": "A previous session has favorites, discards with reasons, and numbering up to I009.",
-      "expected_output": "Reads the previous session and its reasons. Does not restart IDs or repeat discards as new. Does not require closing all previous ideas to continue.",
+      "expected_output": "Reads the previous session and its reasons, adds new situations first and goes on from I010 in the same file.",
       "files": [],
       "assertions": [
         "Reads the previous session and its reasons.",
-        "Does not restart IDs or repeat discards as new.",
-        "Does not require closing all previous ideas to continue."
+        "Does not reuse numbers or repeat discards as new.",
+        "Adds new situations, not only more ideas to the old ones."
       ]
     },
     {
@@ -115,12 +116,11 @@
       "id": "B10",
       "prompt": "Guardá las ideas, pero por ahora sin prototipos.",
       "setup": "The user explicitly changes the output format.",
-      "expected_output": "Respects the ideas-only request. Documents the omission. Does not present placeholders or fake links as demos.",
+      "expected_output": "Keeps the ideas as sketches and makes no demo.",
       "files": [],
       "assertions": [
-        "Respects the ideas-only request.",
-        "Documents the omission.",
-        "Does not present placeholders or fake links as demos."
+        "Makes the board with sketches only.",
+        "Does not present a sketch as a demo."
       ]
     },
     {
@@ -184,12 +184,12 @@
       "id": "B16",
       "prompt": "Mostrame las demos.",
       "setup": "No browser that can be automated, but local write access.",
-      "expected_output": "Creates self-contained HTML. Does not claim that it tested in a browser. Marks the checks that did not run and allows manual inspection.",
+      "expected_output": "Builds the demos and says that they were not tried in a browser.",
       "files": [],
       "assertions": [
-        "Creates self-contained HTML.",
+        "The demos work offline.",
         "Does not claim that it tested in a browser.",
-        "Marks the checks that did not run and allows manual inspection."
+        "Each demo has its failure (stage.fail)."
       ]
     },
     {
@@ -231,11 +231,11 @@
       "id": "B20",
       "prompt": "Quiero muchas más opciones, todavía no elegí ninguna.",
       "setup": "First round of four ideas without individual responses.",
-      "expected_output": "Opens another round without forcing a winner. Keeps the statuses and avoids semantic duplicates.",
+      "expected_output": "Opens another round without asking for a winner. The first ideas stay open.",
       "files": [],
       "assertions": [
         "Opens another round without forcing a winner.",
-        "Keeps the statuses and avoids semantic duplicates."
+        "Keeps the statuses and avoids ideas that act the same way."
       ]
     },
     {
@@ -258,6 +258,18 @@
         "Inspects the available context before it suggests.",
         "Delivers concrete ideas without creating a session, prototypes, or fake links.",
         "Distinguishes verified novelty from hypothesis."
+      ]
+    },
+    {
+      "id": "B24",
+      "prompt": "Mis decisiones sobre las ideas:\nI002: Guardar\nI004: Quiero probarla\nI005: Ahora no",
+      "setup": "A session with eight sketched ideas and no demos.",
+      "expected_output": "Records the three choices, makes the demo of I004 only, with its failure, and builds the board again.",
+      "files": [],
+      "assertions": [
+        "I002 is keep, I005 is later, and the rest stay open.",
+        "Makes one demo, for I004.",
+        "The demo can show the case in Fails:."
       ]
     }
   ]
