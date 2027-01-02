@@ -9,7 +9,11 @@ Write `demos/I001.html` in the session folder, set `Demo:` in the idea to one of
 | `journey` | Is a flow with moments | One element per moment, with `data-step="Name"` |
 | `terminal` | Belongs to a command line, an API or an agent | The commands, and what each one changes on screen |
 
-Use `Demo: page` only when the idea needs the whole screen, such as a game or a full editor. Then write one complete HTML file with its own reset and limits.
+Use `Demo: page` only when the idea needs the whole screen, such as a landing, a game or a full editor. For a design, start from its look and make it respond: the first screen complete, on a phone too. Then write one complete HTML file with its own reset and limits.
+
+## When there is nothing to look at
+
+A solution may need a check and not a demo: measure the link it cuts, run a script on a copy, search how often the case happens. Keep the script in `checks/I001.*`, leave `Demo:` out and write `Found:` with what you ran and the number it gave. A check that could not say "no" proves nothing.
 
 ## Where it fails
 
@@ -24,7 +28,7 @@ Let the real logic of the demo produce the bad result. Do not write a message th
 ## play
 
 ```html
-<style>.out{width:320px;height:320px;background:#d95f3b}</style>
+<style>.out{width:320px;height:320px;background:#c9b6e4}</style>
 <div class="out" role="img" aria-label="Preview"></div>
 <script>
   const out = document.querySelector(".out");

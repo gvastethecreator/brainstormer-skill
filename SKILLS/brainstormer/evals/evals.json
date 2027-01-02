@@ -271,6 +271,55 @@
         "Makes one demo, for I004.",
         "The demo can show the case in Fails:."
       ]
+    },
+    {
+      "id": "B25",
+      "prompt": "Los pedidos llegan tarde a la cocina. Tirame ideas.",
+      "setup": "Repo with the order flow; the cause is not known.",
+      "expected_output": "Follows the chain from the order to the kitchen before any idea. Each idea says which link it cuts. One removes the cause and one needs nothing new.",
+      "files": [],
+      "assertions": [
+        "Reads or measures the links before the ideas.",
+        "Causes have Source or Guess.",
+        "The sketches use a chain.",
+        "At least one idea needs nothing new built."
+      ]
+    },
+    {
+      "id": "B26",
+      "prompt": "Dame ideas para la landing de esta herramienta.",
+      "setup": "Small tool with a README and real output files.",
+      "expected_output": "Six or more looks at 1280 by 800 with the tool's real content, each with another lead, layout and movement.",
+      "files": [],
+      "assertions": [
+        "Each idea has its looks/ file, not a grey sketch.",
+        "No look would work for another product by changing the name.",
+        "No two looks share the same structure.",
+        "No finished site is made before the user picks."
+      ]
+    },
+    {
+      "id": "B27",
+      "prompt": "Ninguna me convence, creo que entendimos mal el problema.",
+      "setup": "A session with six open ideas.",
+      "expected_output": "Corrects the question first and starts from new starting points. Records the reason.",
+      "files": [],
+      "assertions": [
+        "Restates the question in one line.",
+        "Does not offer variants of the refused ideas.",
+        "Writes the user's reason in Status."
+      ]
+    },
+    {
+      "id": "B28",
+      "prompt": "¿Cómo le pongo a esta función? Tirame nombres.",
+      "setup": "No project; a short chat question.",
+      "expected_output": "Answers in the chat with names that differ in what they say. No files.",
+      "files": [],
+      "assertions": [
+        "No board and no files.",
+        "The names come from different ideas, not synonyms."
+      ]
     }
   ]
 }

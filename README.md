@@ -1,13 +1,13 @@
 # Brainstormer
 
-Agent Skill for product feature discovery. It draws many ideas on one board, then turns the chosen ones into small demos the user can try, keep, or discard. **It is not an audit, a detail grill, a planner, or an implementation agent.**
+Agent Skill to brainstorm anything: a feature for an app, a way out of a problem, directions for a landing or a brand, a name, a plan. It draws many different ideas on one board, then tries the chosen ones, and shows where each one fails. **It is not an audit, a detail grill, a planner, or an implementation agent.**
 
 The operating skill is written in English. Session files go in `.scratch/brainstorming/`, not inside this package.
 
 ## Quick start
 
 ```text
-npx skills add gvastethecreator/brainstormer
+npx skills add gvastethecreator/brainstormer-skill
 ```
 
 Or copy the whole `SKILLS/brainstormer` folder into the skill directory your agent already loads. Do not copy only `SKILL.md`: its references, assets, `scripts/board.py` and `LICENSE` are part of the package. A project location such as `.agents/skills/brainstormer/` works when your host discovers that directory; the package format does not imply universal automatic discovery.
@@ -25,16 +25,17 @@ One text file holds the session. The script turns it into the board and never ch
 ## Example requests
 
 ```text
-Use the brainstormer skill in this project.
-Analyze what it does, which capabilities it has, and which ideas we explored before.
-Propose a first round of new, substantial features that fit the product.
-Show them on one board. Do not implement changes, generate tickets, or build an execution plan yet.
+Use brainstormer. I want people to be able to share what they make in this app.
+Give me different ways it could work.
 ```
 
 ```text
-Use brainstormer, but dedicate this round to new effects.
-Each option must be a distinct effect with a concrete use and a prototype
-that lets me observe its behavior. Avoid presets of what already exists.
+Brainstorm with me: orders reach the kitchen late.
+Find where the time goes first, then show me ways to fix it.
+```
+
+```text
+Give me six ideas for the landing of this tool. Draw each one as a real first screen.
 ```
 
 ```text
@@ -47,17 +48,17 @@ A reply such as "Save I001 and I004; I002 does not fit. Make a variant of I003, 
 
 ## Package contents
 
-| File | Purpose |
-| --- | --- |
-| `SKILL.md` | Operating contract the agent loads. |
-| `references/format.md` | The text file of a session. |
-| `references/demos.md` | How to build a demo that also shows where the idea fails. |
-| `scripts/board.py` | Turns the text file into the board. |
-| `assets/board/` | Style, behavior and font of the board. |
-| `assets/stage/` | Shared frame of the demos. |
-| `tests/test_board.py` | Unit tests for the script. |
-| `evals/evals.json` | Conversational cases: positive, negative and authorization limits. |
-| `LICENSE` | MIT notice that must accompany the portable copy. |
+| File                   | Purpose                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| `SKILL.md`             | Operating contract the agent loads.                                |
+| `references/format.md` | The text file of a session, its sketches and its looks.            |
+| `references/demos.md`  | How to try an idea and show where it fails.                        |
+| `scripts/board.py`     | Turns the text file into the board.                                |
+| `assets/board/`        | Style, behavior and font of the board.                             |
+| `assets/stage/`        | Shared frame of the demos.                                         |
+| `tests/test_board.py`  | Unit tests for the script.                                         |
+| `evals/evals.json`     | Conversational cases: positive, negative and authorization limits. |
+| `LICENSE`              | MIT notice that must accompany the portable copy.                  |
 
 ## Evaluating behavior
 

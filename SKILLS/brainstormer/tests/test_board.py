@@ -52,6 +52,18 @@ class BoardTests(unittest.TestCase):
         _, checks = self.build(text, I001=demo + "<script>stage.fail(() => {})</script>")
         self.assertEqual(checks, [])
 
+    def test_a_look_is_a_screen_that_cannot_run_scripts(self):
+        (self.folder / "looks").mkdir()
+        (self.folder / "looks" / "I001.html").write_text("<style>h1{background:url(//x.y/a.png)}</style><h1>x</h1><script>1</script>", encoding="utf-8")
+        page, checks = self.build(HEAD + IDEA)
+        self.assertRegex(page, r'<iframe class="look"[^>]+src="looks/I001.html" sandbox="allow-same-origin"')
+        self.assertEqual(len(checks), 2)
+
+    def test_a_chain_shows_the_link_that_is_cut_and_the_one_added(self):
+        page, _ = self.build(HEAD + IDEA + "```sketch\nOrder -> x Email -> + Ticket\n- PNG -> WebP | 3 MB\n```\n")
+        self.assertIn('<span class="cut">Email</span><span class="new">Ticket</span>', page)
+        self.assertIn("<span>PNG -&gt; WebP</span><span>3 MB</span>", page)
+
     def test_errors_write_nothing(self):
         for text in ("no head", HEAD + "## I001 One\n", HEAD + IDEA + "## I001 Again\n", HEAD + IDEA + "Status: maybe\n", HEAD + IDEA + "From: I009\n", HEAD + IDEA + "```sketch\n- a\n"):
             with self.subTest(text[-30:]), self.assertRaises(board.Stop):

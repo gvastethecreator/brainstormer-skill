@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the idea board from one text file. Python 3.10+, standard library only.
 
-    python board.py <session folder>        reads ideas.md and demos/, writes index.html and pages/
+    python board.py <session folder>        reads ideas.md, looks/ and demos/, writes index.html and pages/
 
 `error:` means that nothing was written. `check:` names something to correct.
 """
@@ -18,14 +18,14 @@ import zlib
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 STAGES = ("play", "compare", "journey", "terminal", "page")
 STATUSES = ("open", "try", "keep", "later", "no")
-FIELDS = ("New", "Fails", "Ask", "Fake", "From", "Demo", "Status")
+FIELDS = ("New", "Fails", "Cost", "Ask", "Found", "Fake", "From", "Demo", "Status")
 WORDS = {
     "en": {"today": "Today", "idea": "With this idea", "reset": "Start over", "isReset": "Started over", "break": "See it fail", "unknown": "Unknown command. Try:", "command": "Command", "steps": "Steps", "sketch": "Sketch",
-           "New": "What changes", "Fails": "Where it fails", "Ask": "Still open", "Fake": "Not real in this demo", "From": "Comes from", "why": "Your decision", "guess": "A guess", "away": "Set aside",
+           "New": "What is different", "Fails": "Where it fails", "Cost": "What it costs", "Ask": "Still open", "Found": "What the trial showed", "Fake": "Not real here", "From": "Comes from", "why": "Your decision", "guess": "A guess", "away": "Set aside",
            "your": "Your call", "try": "Let me try it", "more": "Go deeper", "keep": "Keep", "later": "Not now", "no": "Discard", "kept": "Kept", "asked": "Demo asked for",
            "close": "Back to the board", "prev": "Previous idea", "next": "Next idea", "alone": "Open the demo alone", "copy": "Copy % for the agent", "copied": "Copied. Paste it in the chat.", "intro": "My calls on the ideas:"},
     "es": {"today": "Hoy", "idea": "Con esta idea", "reset": "Empezar de nuevo", "isReset": "Empezó de nuevo", "break": "Ver dónde falla", "unknown": "Comando desconocido. Probá:", "command": "Comando", "steps": "Pasos", "sketch": "Boceto",
-           "New": "Qué cambia", "Fails": "Dónde falla", "Ask": "Queda abierto", "Fake": "Qué no es real en esta demo", "From": "Sale de", "why": "Tu decisión", "guess": "Es una suposición", "away": "Apartadas",
+           "New": "Qué tiene de distinto", "Fails": "Dónde falla", "Cost": "Qué cuesta", "Ask": "Queda abierto", "Found": "Qué mostró la prueba", "Fake": "Qué no es real acá", "From": "Sale de", "why": "Tu decisión", "guess": "Es una suposición", "away": "Apartadas",
            "your": "Qué hacemos", "try": "Quiero probarla", "more": "Profundizar", "keep": "Guardar", "later": "Ahora no", "no": "Descartar", "kept": "Guardada", "asked": "Pediste la demo",
            "close": "Volver al tablero", "prev": "Idea anterior", "next": "Idea siguiente", "alone": "Abrir la demo sola", "copy": "Copiar % para el agente", "copied": "Copiado. Pegalo en el chat.", "intro": "Mis decisiones sobre las ideas:"},
 }
@@ -53,13 +53,14 @@ def upper(value: str) -> str:
 # ---- ideas.md -------------------------------------------------------------
 
 def read(source: str) -> tuple[dict, list[dict], list[str]]:
-    """The head, the situations with their ideas, and what to correct."""
+    """The head, the starting points with their ideas, and what to correct."""
     checks: list[str] = []
     m = re.match(r"\s*---\s*\n(.*?)\n---\s*\n", source, re.S)
     if not m:
-        raise Stop("ideas.md must start with a head between two --- lines: title, product, lang, date")
+        raise Stop("ideas.md must start with a head between two --- lines: title, about, lang, date")
     head = {k.strip(): v.strip() for k, _, v in (line.partition(":") for line in m[1].splitlines() if line.strip())}
-    for key in ("title", "product"):
+    head.setdefault("about", head.get("product", ""))
+    for key in ("title", "about"):
         if not head.get(key):
             raise Stop(f"the head has no {key}")
     situations: list[dict] = []
@@ -80,7 +81,7 @@ def read(source: str) -> tuple[dict, list[dict], list[str]]:
             if not title:
                 raise Stop(f"line {number}: an idea starts with its number: ## I001 Name")
             if not situations:
-                raise Stop(f"line {number}: {title[1]} comes before any situation (# …)")
+                raise Stop(f"line {number}: {title[1]} comes before any starting point (# …)")
             if any(i["id"] == title[1] for s in situations for i in s["ideas"]):
                 raise Stop(f"line {number}: {title[1]} is used twice; numbers are never reused")
             idea = {"id": title[1], "title": title[2].strip(), "pitch": "", "art": None}
@@ -96,10 +97,11 @@ def read(source: str) -> tuple[dict, list[dict], list[str]]:
                 idea["pitch"] = f'{idea["pitch"]} {line.strip()}'.strip()
         elif line.strip():
             if not situations:
-                raise Stop(f"line {number}: text before the first situation (# …)")
+                raise Stop(f"line {number}: text before the first starting point (# …)")
             now, field = situations[-1], re.match(r"(Source|Guess):\s*(.*)", line)
             if field:
-                now[field[1].lower()] = upper(field[2])
+                value = field[2].strip()  # a path or a name keeps its own first letter
+                now[field[1].lower()] = upper(value) if field[1] == "Source" and value.split(" ")[0].isalpha() else value
             else:
                 now["text"] = f'{now["text"]} {line.strip()}'.strip()
     if fence is not None:
@@ -112,9 +114,9 @@ def read(source: str) -> tuple[dict, list[dict], list[str]]:
         checks.append(f'the board has no words in "{head["lang"]}": buttons and labels stay in English')
     for s in situations:
         if len(s["title"]) > 90:
-            checks.append(f'situation "{s["title"][:40]}…": the name is a short line; put the rest in the sentence below it')
+            checks.append(f'"{s["title"][:40]}…": the name is a short line; put the rest in the sentence below it')
         if not s["source"] and not s["guess"]:
-            checks.append(f'situation "{s["title"]}": add Source: with the place that shows it, or Guess:')
+            checks.append(f'"{s["title"]}": add Source: with the place that shows it, or Guess:')
         for i in s["ideas"]:
             word, _, why = re.sub(r"^(\w+)[\s,.:;—–-]*", r"\1 ", i.get("Status", "open")).partition(" ")
             i["status"], i["why"] = word, upper(why)
@@ -126,15 +128,13 @@ def read(source: str) -> tuple[dict, list[dict], list[str]]:
                 if parent not in known:
                     raise Stop(f'{i["id"]}: From names {parent}, which is not here')
             if not i["pitch"]:
-                checks.append(f'{i["id"]}: say in one sentence what a person can now do')
+                checks.append(f'{i["id"]}: say the idea in one sentence')
             elif len(i["pitch"]) > 240:
                 checks.append(f'{i["id"]}: the idea takes {len(i["pitch"])} characters; keep one or two sentences')
             if i["status"] in ("open", "try", "keep"):
-                for key, what in (("New", "what changes from today"), ("Fails", "when it stops helping")):
+                for key, what in (("New", "what is different from today or from the usual answer"), ("Fails", "when it stops helping")):
                     if not i.get(key):
                         checks.append(f'{i["id"]}: {key}: is missing ({what})')
-                if not i["art"] and not i.get("Demo"):
-                    checks.append(f'{i["id"]}: it has no sketch')
     return head, situations, checks
 
 
@@ -163,6 +163,8 @@ def sketch(lines: list[str], iid: str, checks: list[str]) -> str:
             line = line[2:].strip() if new else line
             if m := re.fullmatch(r"(\d{1,3})%\s*(.*)", line):
                 tag, kind, inner = "div", "bar", f'<span>{inline(m[2])}</span><i style="--v:{min(100, int(m[1]))}%"></i>'
+            elif " -> " in line and line[:2] not in ("# ", "- ", "$ ", "> ", "~ "):
+                tag, kind, inner = "div", "chain", "".join(f'<span class="{"new" if c.startswith("+") else "cut" if c.startswith("x ") else ""}">{inline(re.sub("^([+]|x ) *", "", c))}</span>' for c in map(str.strip, line.split(" -> ")))
             elif re.fullmatch(r"(\[[^\]]+\]\s*)+", line):
                 tag, kind, inner = "div", "keys", "".join(f"<span>{inline(b)}</span>" for b in re.findall(r"\[([^\]]+)\]", line))
             else:
@@ -240,9 +242,9 @@ def framed(i: dict, demo: str, w: dict, lang: str, checks: list[str]) -> str:
 '''
 
 
-def outside(demo: str, iid: str, checks: list[str]) -> None:
-    if re.search(r"<(?:script|link|img|iframe|video|audio|source)\b[^>]*\b(?:src|href)\s*=\s*['\"]?\s*(?:https?:)?//|@import\b|\bfetch\s*\(", demo, re.I):
-        checks.append(f"{iid}: the demo loads something from the network; it must work offline")
+def outside(demo: str, iid: str, checks: list[str], what: str = "demo") -> None:
+    if re.search(r"<(?:script|link|img|iframe|video|audio|source)\b[^>]*\b(?:src|href)\s*=\s*['\"]?\s*(?:https?:)?//|\bsrcset\s*=\s*['\"]?[^'\">]*(?:https?:)?//|\burl\(\s*['\"]?\s*(?:https?:)?//|@import\b|\bfetch\s*\(", demo, re.I):
+        checks.append(f"{iid}: the {what} loads something from the network; it must work offline")
 
 
 # ---- the board --------------------------------------------------------------
@@ -251,12 +253,14 @@ def card(i: dict, w: dict, checks: list[str]) -> str:
     iid, path = i["id"], i["path"]
     if path:
         play = f'<iframe src="{path}?mode=poster" title="{esc(i["title"])}" loading="lazy" tabindex="-1"></iframe>'
+    elif i["look"]:
+        play = f'<iframe class="look" data-w="1280" src="{i["look"]}" sandbox="allow-same-origin" title="{esc(i["title"])}" loading="lazy" tabindex="-1"></iframe>'
     elif i["art"]:
         play = sketch(i["art"][1], iid, checks) if i["art"][0] == "sketch" else picture(i["art"][1], i["title"], iid)
     else:
         play = ""
-    rows = [(k, inline(i[k])) for k in ("New", "Fails", "Ask") if i.get(k)]
-    if path and fakes(i):
+    rows = [(k, inline(i[k])) for k in ("Found", "New", "Fails", "Cost", "Ask") if i.get(k)]
+    if (path or i["look"]) and fakes(i):
         rows.append(("Fake", "<ul>" + "".join(f"<li>{inline(v)}</li>" for v in fakes(i)) + "</ul>"))
     if i.get("From"):
         rows.append(("From", ", ".join(f'<a href="#{p}">{p}</a>' for p in re.findall(r"I\d{3,}", i["From"]))))
@@ -295,7 +299,7 @@ def board(head: dict, situations: list[dict], session: str, w: dict, lang: str, 
 <style>@font-face{{font-family:"Bricolage Grotesque";font-weight:200 800;src:url(data:font/woff2;base64,{font}) format("woff2")}}{asset("board", "board.css")}</style>
 </head>
 <body data-session="{esc(session)}-{state:08x}" data-words="{esc(json.dumps(words, ensure_ascii=False))}">
-<header class="head"><h1>{esc(head["title"])}</h1><p>{esc(head["product"])}{f' <time>{esc(head["date"])}</time>' if head.get("date") else ""}</p></header>
+<header class="head"><h1>{esc(head["title"])}</h1><p>{esc(head["about"])}{f' <time>{esc(head["date"])}</time>' if head.get("date") else ""}</p></header>
 <main>{"".join(parts)}</main>
 <div class="send" hidden><textarea readonly hidden aria-label="{w["intro"]}"></textarea><button type="button" aria-live="polite"></button></div>
 <script>{asset("board", "board.js")}</script>
@@ -314,7 +318,16 @@ def build(folder: Path) -> tuple[list[str], int, int]:
     ideas = [i for s in situations for i in s["ideas"]]
     pages: dict[str, str] = {}
     for i in ideas:
-        i["path"] = ""
+        i["path"] = i["look"] = ""
+        look = folder / "looks" / f'{i["id"]}.html'
+        if look.is_file():
+            i["look"] = f"looks/{look.name}"
+            content = look.read_text(encoding="utf-8-sig")
+            outside(content, i["id"], checks, "look")
+            if re.search(r"<script\b", content, re.I):
+                checks.append(f'{i["id"]}: scripts do not run in a look; use CSS, or a demo')
+        elif not i["art"] and not i.get("Demo") and i["status"] in ("open", "try", "keep"):
+            checks.append(f'{i["id"]}: it has no sketch and no looks/{look.name}')
         demo = folder / "demos" / f'{i["id"]}.html'
         if not i.get("Demo"):
             if demo.is_file():

@@ -13,7 +13,7 @@ button:hover{background:var(--lit)}button:active{scale:.97}button[aria-pressed=t
 h1{font-size:clamp(1.55rem,2.5vw,2.5rem);line-height:1.1;font-weight:650;letter-spacing:-.022em;max-width:26ch}
 .head p{color:var(--sub);font-size:.92rem}
 .group{padding:clamp(1.75rem,3vw,2.75rem) var(--side) 0}
-.group>h2{font-size:1.5rem;line-height:1.15;font-weight:620;letter-spacing:-.015em;max-width:36ch}.scene-text{max-width:66ch;margin-top:.5rem}.src{color:var(--sub);font-size:.88rem;margin-top:.3rem;max-width:80ch;overflow-wrap:anywhere}
+:is(.group,.told)>h2{font-size:1.5rem;line-height:1.15;font-weight:620;letter-spacing:-.015em;max-width:36ch}.scene-text{max-width:66ch;margin-top:.5rem}.src{color:var(--sub);font-size:.88rem;margin-top:.3rem;max-width:80ch;overflow-wrap:anywhere}
 /* The situation on the left, its answers on the right. */
 .group{display:grid;grid-template-columns:minmax(15rem,23%) minmax(0,1fr);gap:0 clamp(2rem,4vw,4.5rem);align-items:start}.told{position:sticky;top:2rem}
 .group+.group{padding-top:clamp(3.5rem,5.5vw,6rem)}.group.away{display:block}.away .wall{margin-top:1.1rem}.away>h2{font-size:1rem;font-weight:500;color:var(--sub)}code{font:.92em ui-monospace,Consolas,monospace}b{color:var(--ink);font-weight:600}
@@ -22,6 +22,9 @@ h1{font-size:clamp(1.55rem,2.5vw,2.5rem);line-height:1.1;font-weight:650;letter-
 .idea{min-width:0}
 .play{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:9px;background:var(--raise);transform-origin:0 0}
 .play iframe{border:0;width:960px;height:600px;transform:scale(var(--s,.3));transform-origin:0 0;display:block;pointer-events:none}
+/* A look is one real screen, 1280 by 800: it is seen, not used, so the keys stay with the board. */
+.play iframe.look,.idea.on .play iframe.look{width:1280px;height:800px;pointer-events:none}
+.idea.on .play iframe.look{width:100%;height:100%}
 .play p{padding:1.2rem;color:var(--sub)}
 .idea h3{font-size:1.24rem;line-height:1.2;font-weight:600;letter-spacing:-.012em;margin-top:.85rem}
 .idea h3 a{text-decoration:none}.idea h3 a::after{content:"";position:absolute;inset:0}.idea{position:relative}
@@ -50,20 +53,23 @@ h1{font-size:clamp(1.55rem,2.5vw,2.5rem);line-height:1.1;font-weight:650;letter-
 .send textarea{font:.86rem/1.5 ui-monospace,Consolas,monospace;width:24rem;max-width:60vw;height:7rem;background:var(--raise);color:var(--ink);border:0;border-radius:8px;padding:.7rem}
 body.busy{overflow:hidden}body.busy .send{display:none}
 /* A sketch is a drawing made of words: it scales with its place, like a picture. */
-.sketch{container-type:size;width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:0}
-.sketch{--f:3.5cqw}.sketch[data-n="2"]{--f:2.75cqw}.sketch[data-n="3"]{--f:2.2cqw}
-.moment{font-size:min(var(--f),1.35rem);flex:0 1 auto;min-width:0;padding:0 1.1em;position:relative}.sketch[data-n="1"] .moment{width:min(70%,30em)}.sketch[data-n="2"] .moment{width:min(46%,24em)}.sketch[data-n="3"] .moment{width:min(33%,20em)}
-.moment em{display:block;font-style:normal;color:var(--sub);margin-bottom:.45em;font-size:.95em}.moment+.moment::before{content:"";position:absolute;left:-.4em;top:50%;width:.55em;height:.55em;border:solid var(--sub);border-width:.13em .13em 0 0;rotate:45deg}
-.paper{background:#2a2a28;border-radius:.6em;padding:1em;display:grid;gap:.6em;color:#d6d6d1;line-height:1.35;overflow-wrap:anywhere}
-.paper .name{color:var(--ink);font-size:1.12em}.paper .row{display:flex;justify-content:space-between;gap:1em}.paper .row span+span{color:var(--sub);text-align:right;flex:none;max-width:55%}
+.sketch{container-type:size;width:100%;height:100%;display:flex;flex-wrap:wrap;align-items:flex-start;align-content:center;justify-content:center;gap:0}
+.sketch{--f:3.5cqw}.sketch[data-n="2"]{--f:3.2cqw}.sketch[data-n="3"]{--f:2.6cqw}
+.moment{font-size:min(var(--f),1.35rem);flex:0 1 auto;min-width:0;padding:0 .8em;position:relative}.sketch[data-n="1"] .moment{width:min(70%,30em)}.sketch[data-n="2"] .moment{width:min(46%,24em)}.sketch[data-n="3"] .moment{width:min(33%,20em)}
+.moment em{display:block;font-style:normal;color:var(--sub);margin-bottom:.45em;font-size:.95em}.moment+.moment::before{content:"";position:absolute;left:-.4em;top:2.9em;width:.55em;height:.55em;border:solid var(--sub);border-width:.13em .13em 0 0;rotate:45deg}
+.paper{background:#2a2a28;border-radius:.6em;padding:1em;display:grid;grid-template-columns:minmax(0,1fr);gap:.6em;color:#d6d6d1;line-height:1.35;overflow-wrap:break-word}
+.paper .name{color:var(--ink);font-size:1.12em}.paper .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1em}.paper .row span{min-width:0}.paper .row span+span{color:var(--sub);text-align:right;margin-left:auto}
 .paper .keys{display:flex;flex-wrap:wrap;gap:.4em}.paper .keys span{background:#454542;color:var(--ink);border-radius:.4em;padding:.35em .8em}
 .paper .field{background:#1a1a19;border-radius:.4em;padding:.45em .7em}.paper .pic{background:#3b3b38;border-radius:.4em;display:grid;place-items:center;min-height:5.2em;color:var(--sub);text-align:center;padding:.5em}
 .paper .bar i{display:block;height:.4em;border-radius:1em;margin-top:.4em;background:linear-gradient(#b9b9b3 0 0) 0/var(--v) 100% no-repeat #454542}
 .paper .new{color:var(--hot)}.paper .new :is(span,b){color:var(--hot)}.paper .keys.new span{background:var(--hot);color:#111}.paper :is(.field,.pic).new{background:color-mix(in oklab,var(--hot) 17%,#1a1a19)}.paper .bar.new i{background-image:linear-gradient(var(--hot) 0 0)}
+/* A chain of causes: what the idea adds is lit, the link it cuts is crossed out. */
+.paper .chain{display:flex;flex-wrap:wrap;gap:.5em 1.5em;padding-right:1em}.chain span{position:relative;background:#3b3b38;color:var(--ink);border-radius:.4em;padding:.35em .7em}.chain span:not(:last-child)::after{content:"→";position:absolute;left:100%;width:1.5em;text-align:center;color:var(--sub);text-decoration:none}
+.chain .cut{background:none;color:var(--sub);text-decoration:line-through}.chain .new,.paper .chain.new span{background:var(--hot);color:#111}
 .term .paper{background:#0c0c0b;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.92em;gap:.25em;white-space:pre-wrap}.cmd{color:var(--ink)}.cmd::before{content:"› ";color:var(--hot)}
 .drawn{width:100%;height:100%;object-fit:contain;display:block}
 @media (max-width:75rem){.wall:is([data-n="3"],[data-n="6"]){--cols:2}.away .wall{--cols:4}}
 @media (max-width:52rem){.group{display:block}.told{position:static;margin-bottom:1.4rem}.wall,.wall:is([data-n="3"],[data-n="6"]){--cols:1}.away .wall{--cols:2}
-.idea.on .sketch{flex-direction:column;justify-content:safe center;overflow:auto;gap:1.4rem;padding:1rem}.idea.on .sketch .moment{width:min(100%,22rem);font-size:.95rem;flex:none}.idea.on .moment+.moment::before{left:50%;top:-1rem;rotate:135deg}
+.idea.on .sketch{flex-flow:column;align-items:center;justify-content:safe center;overflow:auto;gap:1.4rem;padding:1rem}.idea.on .sketch .moment{width:min(100%,22rem);font-size:.95rem;flex:none}.idea.on .moment+.moment::before{left:50%;top:-1rem;rotate:135deg}
 .idea.on .play{inset:0 0 38dvh 0}.tell{inset:62dvh 0 0 0;width:auto;padding:1rem 1.1rem 1.4rem}.tell nav{order:-1}.your{margin-top:0;position:static}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -1,11 +1,13 @@
 (() => {
   const W = JSON.parse(document.body.dataset.words), key = "brainstormer:" + document.body.dataset.session, calm = matchMedia("(prefers-reduced-motion: reduce)");
   const ideas = [...document.querySelectorAll(".idea")], ease = "cubic-bezier(.22,1,.36,1)";
-  const fit = new ResizeObserver((all) => all.forEach(({ target, contentRect: r }) => target.closest(".on") || target.style.setProperty("--s", r.width / 960)));
+  const wide = (p) => +(p.querySelector("iframe")?.dataset.w || 960);
+  const fit = new ResizeObserver((all) => all.forEach(({ target, contentRect: r }) => target.closest(".on") || target.style.setProperty("--s", r.width / wide(target))));
   ideas.forEach((i) => i.querySelector("iframe") && fit.observe(i.querySelector(".play")));
 
   // ---- open and close: the running demo travels between its place on the wall and the full view ----
-  let open = null, from = null;
+  let open = null;
+  const mark = (hash) => { try { history.replaceState(null, "", location.href.split("#")[0] + hash); } catch { /* inside another page there is no address to change */ } };
   const play = (i) => i.querySelector(".play"), tell = (i) => i.querySelector(".tell"), say = (i, stage) => i.querySelector("iframe")?.contentWindow?.postMessage({ stage }, "*");
   function travel(node, change, done) {
     const a = node.getBoundingClientRect();
@@ -20,11 +22,11 @@
     if (!i) return;
     const back = () => {
       i.classList.remove("on"); i.classList.add("back"); i.querySelector(".hold")?.remove(); tell(i).hidden = true;
-      play(i).style.setProperty("--s", play(i).getBoundingClientRect().width / 960 || 0.3);
+      play(i).style.setProperty("--s", play(i).getBoundingClientRect().width / wide(play(i)) || 0.3);
     };
     travel(play(i), back, () => i.classList.remove("back"));
     say(i, "poster");
-    if (focus) { open = null; document.body.classList.remove("busy"); rest(false); i.querySelector("h3 a").focus({ preventScroll: true }); history.replaceState(null, "", location.href.split("#")[0]); }
+    if (focus) { open = null; document.body.classList.remove("busy"); rest(false); i.querySelector("h3 a").focus({ preventScroll: true }); mark(""); }
   }
   const rest = (on) => { for (const n of [...ideas, ...document.querySelectorAll(".head,.foot")]) n.inert = on && n !== open; };
   function show(i) {
@@ -38,7 +40,7 @@
     if (!calm.matches) tell(i).animate([{ translate: innerWidth > 832 ? "-100% 0" : "0 100%" }, { translate: "0 0" }], { duration: 420, easing: ease });
     say(i, "bare"); document.body.classList.add("busy"); rest(true);
     tell(i).querySelector("h2").focus({ preventScroll: true });
-    history.replaceState(null, "", "#" + i.id);
+    mark("#" + i.id);
   }
   const step = (n) => show(ideas[(ideas.indexOf(open) + n + ideas.length) % ideas.length]);
   document.querySelectorAll('.tell [data-row=From] a').forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); show(document.querySelector(a.getAttribute("href"))); }));
