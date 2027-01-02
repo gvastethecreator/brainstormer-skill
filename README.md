@@ -1,5 +1,7 @@
 # Brainstormer
 
+[Project site](https://brainstormer.gvaste.dev/) · [Español](https://brainstormer.gvaste.dev/es/)
+
 Agent Skill to brainstorm anything: a feature for an app, a way out of a problem, directions for a landing or a brand, a name, a plan. It draws many different ideas on one board, then tries the chosen ones, and shows where each one fails. **It is not an audit, a detail grill, a planner, or an implementation agent.**
 
 The operating skill is written in English. Session files go in `.scratch/brainstorming/`, not inside this package.
